@@ -10,7 +10,7 @@ afterEach(() => temp && rmSync(temp, { recursive: true, force: true }));
 
 describe('brand list', () => {
   it('lists the real brands', () => {
-    expect(listBrands()).toEqual(['dcc', 'omelanski']);
+    expect(listBrands()).toEqual(['dcc', 'ohdesign', 'omelanski']);
   });
 
   it('picks up a third brand by adding its token file only', () => {

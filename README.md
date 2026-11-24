@@ -32,7 +32,7 @@ Figma (file `JfRuc3T6MhLuse40bo2g9W`) is the source of truth for tokens.
 
 Live at https://lukaszmoszczynski.github.io/design-system/, deployed on every push to `main`.
 
-- Toolbar globals `brand` (`dcc` | `omelanski`) and `theme` (`light` | `dark`) set `data-brand` / `data-theme` on `<html>`.
+- Toolbar globals `brand` (`dcc` | `ohdesign` | `omelanski`) and `theme` (`light` | `dark`) set `data-brand` / `data-theme` on `<html>`.
 - Brand fonts are self-hosted: `brands/<brand>/fonts.css` + `brands/<brand>/fonts/`.
 - Component markup lives in `components/<level>/<name>/<name>.template.js`, which exports
   `render<PascalName>(args)` returning an HTML string; `<name>.stories.js` imports it.
@@ -42,7 +42,7 @@ Live at https://lukaszmoszczynski.github.io/design-system/, deployed on every pu
 
 ## Use in a WordPress site
 
-Nothing here is installed as a package: a site copies files. Replace `<brand>` with `dcc` or `omelanski`.
+Nothing here is installed as a package: a site copies files. Replace `<brand>` with `dcc`, `ohdesign` or `omelanski`.
 
 ### 1. Tokens, fonts and the brand
 

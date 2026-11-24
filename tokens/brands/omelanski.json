@@ -352,6 +352,18 @@
         "$type": "fontWeight",
         "$value": 700,
         "$description": "placeholder"
+      },
+      "heading-light": {
+        "$type": "fontWeight",
+        "$value": 300
+      },
+      "heading-medium": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "heading-regular": {
+        "$type": "fontWeight",
+        "$value": 400
       }
     },
     "size": {

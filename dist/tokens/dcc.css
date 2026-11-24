@@ -70,6 +70,9 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;
+  --font-weight-heading-light: 300;
+  --font-weight-heading-medium: 500;
+  --font-weight-heading-regular: 400;
   --font-size-20: 20px;
   --font-size-36: 36px;
   --font-size-40: 40px;

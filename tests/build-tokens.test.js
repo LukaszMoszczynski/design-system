@@ -51,7 +51,7 @@ describe('buildTokens', () => {
   });
 
   it('<brand>.site.css has the brand values on a plain :root, for a one-brand site and the block editor', () => {
-    for (const brand of ['dcc', 'omelanski']) {
+    for (const brand of ['dcc', 'ohdesign', 'omelanski']) {
       const site = read(`tokens/${brand}.site.css`);
       const scoped = read(`tokens/${brand}.css`);
       expect(site.startsWith(':root {\n')).toBe(true);
@@ -120,7 +120,7 @@ describe('buildTokens', () => {
   });
 
   it('brand css carries no shadow tokens', () => {
-    for (const brand of ['dcc', 'omelanski']) expect(read(`tokens/${brand}.css`)).not.toContain('--shadow-');
+    for (const brand of ['dcc', 'ohdesign', 'omelanski']) expect(read(`tokens/${brand}.css`)).not.toContain('--shadow-');
   });
 
   it('theme.json disables core defaults', () => {
