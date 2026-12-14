@@ -22,18 +22,33 @@ if (!DOCKER) console.warn('[escape-values] Docker is not available: the PHP twin
 const phpTemplate = (file) => file.replace(/\.template\.js$/, '.template.php');
 const phpFunction = (exportName) => `ds_${exportName.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}`;
 
-/** The argument names a render function takes, read from the defaults list of its PHP twin. */
+/**
+ * The argument names a render function takes, read from its PHP twin: the destructuring every twin opens with
+ * (['name' => $name, …] = $args), and arguments read on their own ($args['button'] in the hero).
+ */
 function argumentNames({ file, exportName }) {
-  const [, body = ''] = readFileSync(phpTemplate(file), 'utf8').split(`function ${phpFunction(exportName)}(`);
-  const [, list = ''] = body.match(/^[\s\S]*?\[([^\]]*)\]\s*=\s*\$args/) ?? [];
-  return [...list.matchAll(/'(\w+)'\s*=>/g)].map((match) => match[1]);
+  const [, rest = ''] = readFileSync(phpTemplate(file), 'utf8').split(`function ${phpFunction(exportName)}(`);
+  const [body] = rest.split(/^ *function /m); // up to the next function of the file
+  const destructuring = body.match(/\[([^\]]*)\]\s*=\s*\$args/);
+  if (!destructuring) throw new Error(`${phpFunction(exportName)}: no "[…] = $args" found, so its arguments would go untested.`);
+  const destructured = destructuring[1].matchAll(/'(\w+)'\s*=>/g);
+  const readAlone = body.matchAll(/\$args\['(\w+)'\]/g);
+  return [...new Set([...destructured, ...readAlone].map(([, name]) => name))];
 }
 
-/** Copies of `value` with one text, number or empty value replaced by `markup`: [{ path, value }]. */
+/** Copies of `value`, each with one text, number or empty value replaced by `markup`: [{ path, value }]. */
 function withMarkup(value, markup, path = '') {
-  if (value === null || typeof value !== 'object') return typeof value === 'boolean' ? [] : [{ path, value: markup }];
-  return Object.entries(value).flatMap(([key, child]) => withMarkup(child, markup, Array.isArray(value) ? `${path}[]` : `${path}${path && '.'}${key}`)
-    .map((changed) => ({ path: changed.path, value: Array.isArray(value) ? value.with(Number(key), changed.value) : { ...value, [key]: changed.value } })));
+  if (typeof value === 'boolean') return []; // a flag is never printed
+  if (value === null || typeof value !== 'object') return [{ path, value: markup }];
+  const isList = Array.isArray(value);
+  return Object.entries(value).flatMap(([key, child]) => {
+    const childPath = isList ? `${path}[]` : [path, key].filter(Boolean).join('.');
+    return withMarkup(child, markup, childPath).map((changed) => {
+      const copy = isList ? [...value] : { ...value };
+      copy[key] = changed.value;
+      return { path: changed.path, value: copy };
+    });
+  });
 }
 
 function collectProbes(cases, markup) {
@@ -70,6 +85,7 @@ describe.each([
     expect(labels).toContain('atoms/icon renderIcon: className');
     expect(labels).toContain('atoms/carousel-controls renderCarouselCounter: count');
     expect(labels).toContain('sections/faq renderFaq: items[].question');
+    expect(labels).toContain('sections/hero renderHero: button'); // read on its own, outside the destructuring
   });
 
   it('JS', async () => {
@@ -81,11 +97,13 @@ describe.each([
   }, 600000);
 });
 
+const ICON = { component: 'atoms/icon', file: 'components/atoms/icon/icon.template.js', exportName: 'renderIcon' };
+const COUNTER = { component: 'atoms/carousel-controls', file: 'components/atoms/carousel-controls/carousel-controls.template.js', exportName: 'renderCarouselCounter' };
 const CASES = [
-  { component: 'atoms/icon', file: 'components/atoms/icon/icon.template.js', exportName: 'renderIcon', args: { name: 'plus', className: MARKUP }, prints: `class="ds-icon ds-icon--plus ${ESCAPED}"` },
-  { component: 'atoms/icon', file: 'components/atoms/icon/icon.template.js', exportName: 'renderIcon', args: { name: 'plus', className: 'is-large is-first' }, prints: 'class="ds-icon ds-icon--plus is-large is-first"' },
-  { component: 'atoms/carousel-controls', file: 'components/atoms/carousel-controls/carousel-controls.template.js', exportName: 'renderCarouselCounter', args: { active: 2, count: MARKUP }, prints: `>3 / ${ESCAPED}</span>` },
-  { component: 'atoms/carousel-controls', file: 'components/atoms/carousel-controls/carousel-controls.template.js', exportName: 'renderCarouselCounter', args: { active: 2, count: 16 }, prints: '>3 / 16</span>' },
+  { ...ICON, args: { name: 'plus', className: MARKUP }, prints: `class="ds-icon ds-icon--plus ${ESCAPED}"` },
+  { ...ICON, args: { name: 'plus', className: 'is-large is-first' }, prints: 'class="ds-icon ds-icon--plus is-large is-first"' },
+  { ...COUNTER, args: { active: 2, count: MARKUP }, prints: `>3 / ${ESCAPED}</span>` },
+  { ...COUNTER, args: { active: 2, count: 16 }, prints: '>3 / 16</span>' },
 ];
 
 describe('icon className and carousel count: markup comes out escaped, ordinary values as they are', () => {
