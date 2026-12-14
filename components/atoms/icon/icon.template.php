@@ -27,7 +27,7 @@ if (!function_exists('ds_render_icon')) {
     {
         ['name' => $name, 'className' => $className] = $args + ['name' => 'arrow-diagonal', 'className' => ''];
         $iconName = is_string($name) && isset(DS_ICON_PATHS[$name]) ? $name : 'arrow-diagonal';
-        $classes = ds_class_list(['ds-icon', 'ds-icon--' . $iconName, $className]);
+        $classes = ds_escape_html(ds_class_list(['ds-icon', 'ds-icon--' . $iconName, $className]));
         $pathMarkup = implode('', array_map(static fn (string $path): string => '<path d="' . $path . '"/>', DS_ICON_PATHS[$iconName]));
         return '<svg class="' . $classes . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' . DS_ICON_STROKES[$iconName] . ' aria-hidden="true" focusable="false">' . $pathMarkup . '</svg>';
     }

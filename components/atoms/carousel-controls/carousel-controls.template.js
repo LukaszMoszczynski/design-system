@@ -20,7 +20,7 @@ export function renderCarouselDot({ index = 0, active = false } = {}) {
 }
 
 export function renderCarouselCounter({ active = 0, count = 1 } = {}) {
-  return `<span class="ds-carousel-controls__counter">${active + 1} / ${count}</span>`;
+  return `<span class="ds-carousel-controls__counter">${active + 1} / ${escapeHtml(count)}</span>`;
 }
 
 // The nav row: prev, dots (or the counter when the dots do not fit), next.

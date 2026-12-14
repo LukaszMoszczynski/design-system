@@ -31,7 +31,7 @@ if (!function_exists('ds_render_carousel_counter')) {
     function ds_render_carousel_counter(array $args = []): string
     {
         ['active' => $active, 'count' => $count] = $args + ['active' => 0, 'count' => 1];
-        return '<span class="ds-carousel-controls__counter">' . ds_string($active + 1) . ' / ' . ds_string($count) . '</span>';
+        return '<span class="ds-carousel-controls__counter">' . ds_string($active + 1) . ' / ' . ds_escape_html($count) . '</span>';
     }
 }
 
