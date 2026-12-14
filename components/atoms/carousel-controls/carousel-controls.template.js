@@ -16,11 +16,11 @@ export function renderCarouselArrow({ direction = 'next', ariaLabel = '', disabl
 
 export function renderCarouselDot({ index = 0, active = false } = {}) {
   const current = active ? ' aria-current="true"' : '';
-  return `<button type="button" class="ds-carousel-dot" data-ds-dot="${index}" aria-label="Przejdź do slajdu ${index + 1}"${current}></button>`;
+  return `<button type="button" class="ds-carousel-dot" data-ds-dot="${escapeHtml(index)}" aria-label="Przejdź do slajdu ${escapeHtml(index + 1)}"${current}></button>`;
 }
 
 export function renderCarouselCounter({ active = 0, count = 1 } = {}) {
-  return `<span class="ds-carousel-controls__counter">${active + 1} / ${escapeHtml(count)}</span>`;
+  return `<span class="ds-carousel-controls__counter">${escapeHtml(active + 1)} / ${escapeHtml(count)}</span>`;
 }
 
 // The nav row: prev, dots (or the counter when the dots do not fit), next.
