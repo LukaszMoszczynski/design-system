@@ -23,7 +23,7 @@ if (!function_exists('ds_render_carousel_dot')) {
     {
         ['index' => $index, 'active' => $active] = $args + ['index' => 0, 'active' => false];
         $current = ds_truthy($active) ? ' aria-current="true"' : '';
-        return '<button type="button" class="ds-carousel-dot" data-ds-dot="' . ds_string($index) . '" aria-label="Przejdź do slajdu ' . ds_string($index + 1) . '"' . $current . '></button>';
+        return '<button type="button" class="ds-carousel-dot" data-ds-dot="' . ds_escape_html($index) . '" aria-label="Przejdź do slajdu ' . ds_string($index + 1) . '"' . $current . '></button>';
     }
 }
 
